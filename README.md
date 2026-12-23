@@ -178,7 +178,7 @@ report.zones; // [{ label, labelSource, lat, lng, radius, n, cats, memberIds }]
 | [0004](docs/decisions/0004-label-by-vote.md) | 권역 명칭은 장소명의 다수결로 정한다 |
 | [0005](docs/decisions/0005-inventory-bounds-k.md) | 권역 수는 장소 수로 제한한다 |
 
-원본은 2026년 8월에 비공개 코드베이스에서 작성했다. 이 저장소는 해당 기능을 독립 모듈로 재구성하고 테스트, 실험, 문서를 추가한 것이며, 재구성 과정에는 AI 코딩 도구(Claude Code)를 함께 사용했다. 이력과 원본 대비 변경 사항은 [개발 이력](docs/HISTORY.md)에 정리했다.
+원본은 2026년 8월에 비공개 코드베이스에서 직접 작성했으며, 원본 스크립트(`gen-zone-coords.mjs`)는 수정 없이 [legacy/](legacy)에 보관한다. 이 저장소는 해당 기능을 독립 모듈로 재구성하고 테스트, 실험, 문서를 추가한 것이며, 재구성 과정에는 AI 코딩 도구(Claude Code)를 함께 사용했다. 이력과 원본 대비 변경 사항은 [개발 이력](docs/HISTORY.md)에 정리했다.
 
 **관련 저장소** · [travel-route-repair](https://github.com/kxngv1n/travel-route-repair) (동선 보정) · [taste-vector-scoring](https://github.com/kxngv1n/taste-vector-scoring) (후보 선별) · [mtti-travel-type](https://github.com/kxngv1n/mtti-travel-type) (여행 성향 검사)
 
