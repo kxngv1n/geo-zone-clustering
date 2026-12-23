@@ -1,8 +1,11 @@
 // Ablation: node scripts/evaluate.ts
 //
-// Compares plain k-means against each step of the pipeline on the four real cities, in two
-// scenarios: (A) the city as fetched, (B) the city plus day-trip outskirts, the shape that
-// breaks plain clustering (Kamakura, Yokohama, Disney… 20–60 km out).
+// Compares plain k-means with the zone pipeline on the four real cities, in two scenarios:
+// (A) the city as fetched, (B) the city plus day-trip outskirts, the shape that breaks plain
+// clustering (Kamakura, Yokohama, Disney… 20–60 km out).
+//
+// The baseline is k-means++ on every POI with the SAME five seeds as the pipeline, keeping the
+// lowest inertia, so a difference between the two rows is not a difference in restarts.
 import { buildZones } from "../src/build.ts";
 import { kmeans } from "../src/kmeans.ts";
 import { km } from "../src/geo.ts";
@@ -10,8 +13,9 @@ import type { Poi } from "../src/types.ts";
 import { CITIES, loadCity } from "../examples/cities.ts";
 
 const MIN = 8;
+const SEEDS = [1, 7, 13, 42, 99];
 
-/** Real coordinates of well-known day-trip hubs, ~6 POIs each, scattered within ~1.5 km. */
+/** Real hub coordinates; six synthetic POIs are scattered within ~1.5 km of each hub. */
 const OUTSKIRTS: Record<string, Array<[string, number, number]>> = {
   도쿄: [["가마쿠라", 35.3197, 139.5466], ["요코하마", 35.4437, 139.638], ["디즈니랜드", 35.6329, 139.8804], ["다카오산", 35.6251, 139.2436], ["가와고에", 35.9251, 139.4858]],
   오사카: [["교토", 35.0116, 135.7681], ["나라", 34.6851, 135.8048], ["고베", 34.6901, 135.1955], ["USJ", 34.6654, 135.4323]],
@@ -29,9 +33,9 @@ function withOutskirts(city: string, pois: Poi[]): Poi[] {
 
 interface Row { zones: number; thin: number; coreZones: number; maxRadius: number; inThin: number }
 
-/** Plain k-means: k = #labels, no trim, no merge. */
+/** Plain k-means++: k = #labels, best of five restarts, no trim, no merge. */
 function naive(pois: Poi[], k: number, coreIds: Set<string>): Row {
-  const r = kmeans(pois, k, 1);
+  const r = SEEDS.map((seed) => kmeans(pois, k, seed)).reduce((a, b) => (b.inertia < a.inertia ? b : a));
   const sizes = r.centers.map((_, j) => r.assign.filter((a) => a === j).length);
   const radii = r.centers.map((c, j) => {
     const ds = pois.filter((_, i) => r.assign[i] === j).map((p) => km(c, p)).sort((a, b) => a - b);

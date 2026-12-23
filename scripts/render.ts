@@ -78,7 +78,7 @@ ${body}
     const pois = loadCity(file);
     const r = buildZones(pois, { labels });
     const voted = r.zones.filter((z) => z.labelSource === "vote").length;
-    return zonePanel(city, `POI ${r.input} → 권역 ${r.zones.length} · 외곽 ${r.trimmed}곳 제외 · 이름 투표 ${voted}/${r.zones.length}`, pois, r.zones, cells[i]);
+    return zonePanel(city, `POI ${r.input} → 권역 ${r.zones.length} · 외곽 ${r.trimmed}곳 제외 · 투표로 명명 ${voted}/${r.zones.length}`, pois, r.zones, cells[i]);
   }).join("\n");
   writeFileSync(new URL("../docs/img/zones-4cities.svg", import.meta.url),
     wrap(W, H, body, "● 권역 소속 POI  ● 중심  ┅ p80 반경  · 회색은 외곽으로 제외된 장소 · 숫자는 권역 장소 수 · 데이터 © OpenStreetMap contributors (ODbL)"));
@@ -94,7 +94,7 @@ ${body}
 
   const W = 980, H = 520, box1: Box = { x: 30, y: 70, w: 450, h: 400 }, box2: Box = { x: 500, y: 70, w: 450, h: 400 };
   // Left: plain k-means, whole extent
-  const km5 = kmeans(pois, 5, 1);
+  const km5 = [1, 7, 13, 42, 99].map((seed) => kmeans(pois, 5, seed)).reduce((a, b) => (b.inertia < a.inertia ? b : a));
   const { p, kmPx } = projector(pois, box1, 24);
   const left: string[] = [`<rect x="${box1.x}" y="${box1.y}" width="${box1.w}" height="${box1.h}" rx="10" fill="#fff" stroke="${GRID}"/>`];
   pois.forEach((q, i) => { const [x, y] = p(q); left.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2" fill="${PALETTE[km5.assign[i]]}" opacity="0.6"/>`); });
@@ -107,11 +107,11 @@ ${body}
   for (const [n, lat, lng] of hubs) { const [x, y] = p({ lat, lng }); left.push(`<text x="${x + 8}" y="${y + 16}" font-size="11" fill="#656d76" ${FONT}>${n}</text>`); }
   left.push(scaleBar(box1, kmPx, 10));
   const coreZones = km5.centers.filter((_, j) => { const mem = pois.filter((_, i) => km5.assign[i] === j); return mem.filter((q) => !q.id.startsWith("x")).length / mem.length > 0.5; }).length;
-  left.push(`<text x="${box1.x}" y="${box1.y - 24}" font-size="16" font-weight="700" fill="${INK}" ${FONT}>k-means 그대로 (k=5)</text>`);
-  left.push(`<text x="${box1.x}" y="${box1.y - 7}" font-size="12" fill="#656d76" ${FONT}>근교 30곳이 권역을 차지해 도심 권역은 ${coreZones}/5만 남음</text>`);
+  left.push(`<text x="${box1.x}" y="${box1.y - 24}" font-size="16" font-weight="700" fill="${INK}" ${FONT}>k-means++ (k=5, 재시작 5회)</text>`);
+  left.push(`<text x="${box1.x}" y="${box1.y - 7}" font-size="12" fill="#656d76" ${FONT}>근교 30곳이 군집을 차지해 도심 권역은 ${coreZones}/5</text>`);
 
   const r = buildZones(pois, { labels: CITIES["도쿄"].labels });
-  const right = zonePanel("이 방식 (외곽 제외, k-means++, 병합, 이름 투표)", `도심 권역 ${r.zones.length}/5 · 외곽 ${r.trimmed}곳 제외(근교 30곳 포함) · 8곳 미만 권역 0`, pois, r.zones, box2);
+  const right = zonePanel("제안 방식 (외곽 제외 → k-means++ → 병합 → 명칭 부여)", `도심 권역 ${r.zones.length}/5 · 외곽 ${r.trimmed}곳 제외(근교 30곳 포함) · 8곳 미만 권역 0`, pois, r.zones, box2);
   writeFileSync(new URL("../docs/img/tokyo-outskirts.svg", import.meta.url),
     wrap(W, H, left.join("\n") + "\n" + right, "같은 데이터(도쿄 OSM POI + 당일치기 근교 5곳) · 왼쪽은 10km, 오른쪽은 2km 축척 · 데이터 © OpenStreetMap contributors (ODbL)"));
 }
