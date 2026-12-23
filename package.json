@@ -1,0 +1,23 @@
+{
+  "name": "geo-zone-clustering",
+  "version": "1.0.0",
+  "description": "Turn a city's points of interest into day-sized travel zones: outlier trimming, seeded k-means++, thin-cluster merging and vote-based labelling.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Kangbin Kim (https://github.com/kxngv1n)",
+  "engines": { "node": ">=22.18" },
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "demo": "node examples/demo.ts",
+    "evaluate": "node scripts/evaluate.ts",
+    "figures": "node scripts/render.ts",
+    "fetch-data": "node scripts/fetch-osm.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  },
+  "keywords": ["clustering", "k-means", "geospatial", "poi", "travel", "openstreetmap"]
+}
