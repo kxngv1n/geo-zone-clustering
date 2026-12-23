@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "이 소프트웨어를 사용하는 경우 아래 정보로 인용해 주세요."
+type: software
+title: "geo-zone-clustering: 도시의 장소 데이터를 하루 동선 단위의 권역으로 나누는 지리적 군집화 모듈"
+authors:
+  - family-names: Kim
+    given-names: Kangbin
+    alias: kxngv1n
+    affiliation: "Department of Industrial Engineering, Inha University"
+version: 1.0.0
+date-released: "2026-12-23"
+license: MIT
+repository-code: "https://github.com/kxngv1n/geo-zone-clustering"
+keywords:
+  - geospatial clustering
+  - k-means++
+  - zoning
+  - OpenStreetMap
